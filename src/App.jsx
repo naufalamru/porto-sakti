@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowUpRight, Github, Linkedin, Mail, MapPin, Menu, X, LockKeyhole,
-  LogOut, Plus, Pencil, Trash2, ExternalLink, UserRound, BriefcaseBusiness,
-  GraduationCap, Code2, Award, FolderKanban, Save, Eye, EyeOff
+  ArrowUpRight, Github, Linkedin, Mail, MapPin, Menu, X,
+  LockKeyhole, LogOut, Plus, Pencil, Trash2, ExternalLink,
+  UserRound, BriefcaseBusiness, GraduationCap, Code2, Award,
+  FolderKanban, Save, Eye, EyeOff,
+  Instagram, Facebook, Twitter, Music2
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './supabase'
 
@@ -14,8 +16,19 @@ const CATEGORIES = [
   { key: 'certificate', label: 'Certificates', icon: Award },
 ]
 const EMPTY_PROFILE = {
-  full_name: '', headline: '', about: '', location: '', email: '', phone: '',
-  linkedin: '', github: '', photo_url: ''
+  full_name: '',
+  headline: '',
+  about: '',
+  location: '',
+  email: '',
+  phone: '',
+  linkedin: '',
+  github: '',
+  instagram: '',
+  facebook: '',
+  tiktok: '',
+  twitter: '',
+  photo_url: ''
 }
 const EMPTY_ITEM = {
   category: 'project', title: '', subtitle: '', description: '',
@@ -85,7 +98,7 @@ function App() {
       <main>
         <section className="hero section-wrap" id="home">
           <div className="hero-copy">
-            <p className="eyebrow"><span className="status-dot"/> PERSONAL PORTFOLIO</p>
+            <p className="eyebrow"><span className="status-dot"/>PERSONAL PORTOFOLIO</p>
             <h1>{profile.full_name || 'Your Name'}<br/><span>{profile.headline || 'Your professional headline goes here.'}</span></h1>
             <p className="hero-description">{profile.about || 'A short introduction about yourself will appear here. Add your profile information through the Admin page.'}</p>
             <div className="hero-actions">
@@ -96,10 +109,42 @@ function App() {
               {profile.location && <span><MapPin size={15}/>{profile.location}</span>}
               {profile.email && <a href={`mailto:${profile.email}`}><Mail size={15}/>{profile.email}</a>}
             </div>
-            <div className="social-links">
-                {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn <ArrowUpRight size={14}/></a>}
-                {profile.github && <a href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={14}/></a>}
-              </div>
+          <div className="social-links">
+  {profile.linkedin && (
+    <a href={profile.linkedin} target="_blank" rel="noreferrer">
+      <Linkedin size={17}/> LinkedIn <ArrowUpRight size={14}/>
+    </a>
+  )}
+
+  {profile.github && (
+    <a href={profile.github} target="_blank" rel="noreferrer">
+      <Github size={17}/> GitHub <ArrowUpRight size={14}/>
+    </a>
+  )}
+
+  {profile.instagram && (
+    <a href={profile.instagram} target="_blank" rel="noreferrer">
+      <Instagram size={17}/> Instagram <ArrowUpRight size={14}/>
+    </a>
+  )}
+
+  {profile.facebook && (
+    <a href={profile.facebook} target="_blank" rel="noreferrer">
+      <Facebook size={17}/> Facebook <ArrowUpRight size={14}/>
+    </a>
+  )}
+
+  {profile.twitter && (
+    <a href={profile.twitter} target="_blank" rel="noreferrer">
+      <Twitter size={17}/> Twitter <ArrowUpRight size={14}/>
+    </a>
+  )}
+  {profile.tiktok && (
+    <a href={profile.tiktok} target="_blank" rel="noreferrer">
+      <Music2 size={17}/> TikTok <ArrowUpRight size={14}/>
+    </a>
+  )}
+</div>
           </div>
           <div className="hero-visual">
             {profile.photo_url
@@ -154,8 +199,8 @@ function App() {
 
         </section>
       </main>
-      <footer className="footer section-wrap"><span>© {new Date().getFullYear()} {profile.full_name || 'Your Name'}. All rights reserved.</span><button onClick={() => setAdminOpen(true)}><LockKeyhole size={13}/> Admin access</button><a href="#home">Back to top ↑</a></footer>
-      {loading && <div className="loading-indicator">Loading portfolio…</div>}
+      <footer className="footer section-wrap"><span>© {new Date().getFullYear()} {profile.full_name || 'Your Name'}. All rights reserved.</span><button onClick={() => setAdminOpen(true)}><LockKeyhole size={13}/></button><a href="#home">Back to top ↑</a></footer>
+      {loading && <div className="loading-indicator">Loading portofolio…</div>}
     </div>
   )
 }
@@ -231,7 +276,7 @@ async function uploadProfilePhoto(e) {
     const filePath = `profile/${Date.now()}.${extension}`
 
     const { error: uploadError } = await supabase.storage
-      .from('portofolio-images')
+      .from('portofolios_images')
       .upload(filePath, file, {
         cacheControl: '3600',
         upsert: false,
@@ -241,7 +286,7 @@ async function uploadProfilePhoto(e) {
     if (uploadError) throw uploadError
 
     const { data } = supabase.storage
-      .from('portofolio-images')
+      .from('portofolios_images')
       .getPublicUrl(filePath)
 
     setProfileForm(prev => ({
@@ -281,7 +326,7 @@ async function uploadProfilePhoto(e) {
       const extension = file.name.split('.').pop().toLowerCase()
       const filePath = `projects/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`
       const { error: uploadError } = await supabase.storage
-        .from('portofolio-images')
+        .from('portofolios_images')
         .upload(filePath, file, {
           cacheControl: '3600',
           upsert: false,
@@ -290,7 +335,7 @@ async function uploadProfilePhoto(e) {
       if (uploadError) throw uploadError
 
       const { data } = supabase.storage
-        .from('portofolio-images')
+        .from('portofolios_images')
         .getPublicUrl(filePath)
 
       setForm(prev => ({ ...prev, image_url: data.publicUrl }))
@@ -376,8 +421,40 @@ async function uploadProfilePhoto(e) {
             </button>
           )}
         </div>
-        <Field label="LinkedIn URL" value={profileForm.linkedin} onChange={v => setProfileForm({...profileForm,linkedin:v})}/>
-        <Field label="GitHub URL" value={profileForm.github} onChange={v => setProfileForm({...profileForm,github:v})}/>
+        <Field
+  label="LinkedIn URL"
+  value={profileForm.linkedin}
+  onChange={v => setProfileForm({...profileForm, linkedin:v})}
+/>
+
+<Field
+  label="GitHub URL"
+  value={profileForm.github}
+  onChange={v => setProfileForm({...profileForm, github:v})}
+/>
+
+<Field
+  label="Instagram URL"
+  value={profileForm.instagram}
+  onChange={v => setProfileForm({...profileForm, instagram:v})}
+/>
+
+<Field
+  label="Facebook URL"
+  value={profileForm.facebook}
+  onChange={v => setProfileForm({...profileForm, facebook:v})}
+/>
+
+<Field
+  label="Twitter / X URL"
+  value={profileForm.twitter}
+  onChange={v => setProfileForm({...profileForm, twitter:v})}
+/>
+<Field
+  label="TikTok URL"
+  value={profileForm.tiktok}
+  onChange={v => setProfileForm({...profileForm, tiktok:v})}
+/>
         <div className="field full-field"><label>About me</label><textarea rows="6" value={profileForm.about} onChange={e => setProfileForm({...profileForm,about:e.target.value})} placeholder="Ceritakan tentang diri, keahlian, dan tujuan profesionalmu…"/></div>
       </div><button className="button button-primary" disabled={busy || uploadingPhoto}><Save size={16}/> {busy ? 'Saving…' : 'Save profile'}</button></form>
       : <div className="items-manager"><div className="manager-toolbar"><p className="form-intro">Tambah, edit, atau hapus informasi {CATEGORIES.find(c => c.key === tab)?.label.toLowerCase()}.</p><button className="button button-primary" onClick={() => startNew(tab)}><Plus size={16}/> Add new</button></div>
